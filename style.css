@@ -15,4 +15,4 @@ th{color:var(--sub);font-weight:600}
 .cards a{display:block;padding:16px;margin:12px 0;background:var(--card);border-radius:12px;text-decoration:none;color:var(--fg)}
 .cards a span{display:block;color:var(--sub);font-size:14px}
 footer{margin-top:48px;color:var(--sub);font-size:13px}
-@media (max-width:520px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:2px 0}tr{border-bottom:1px solid var(--line);padding:8px 0}td:first-child{font-weight:600}}
+@media (max-width:520px){table,thead,tbody,tr,th,td{display:block}thead{display:none}td{border:0;padding:2px 0}tr{border-bottom:1px solid var(--line);padding:8px 0}td:first-child{font-weight:600}td[data-label]::before{content:attr(data-label) "：";color:var(--sub)}}
