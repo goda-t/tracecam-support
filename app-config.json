@@ -2,6 +2,13 @@
   "latestVersion": "9.9",
   "notices": [
     {
+      "id": "test-3",
+      "date": "2026-12-14T10:30:00+09:00",
+      "ja": { "title": "お知らせの試し2", "body": "「詳しく見る」を押すと、アプリの中でサポートページが開きます。" },
+      "en": { "title": "Test news 2", "body": "Tap Learn More to open the support page in the app." },
+      "link": "https://goda-t.github.io/tracecam-support/"
+    },
+    {
       "id": "test-1",
       "date": "2026-12-14T09:00:00+09:00",
       "ja": { "title": "お知らせの試し", "body": "これは試しのお知らせです。閉じると読んだことになり、設定シートの「その他」の「お知らせ」から読み返せます。" },
