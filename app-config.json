@@ -1,0 +1,19 @@
+{
+  "latestVersion": "9.9",
+  "notices": [
+    {
+      "id": "test-1",
+      "date": "2026-12-14T09:00:00+09:00",
+      "ja": { "title": "お知らせの試し", "body": "これは試しのお知らせです。閉じると読んだことになり、設定シートの「その他」の「お知らせ」から読み返せます。" },
+      "en": { "title": "Test news", "body": "This is a test message. Once you close it, you can read it again from Settings > Other > News." },
+      "link": "https://goda-t.github.io/tracecam-support/"
+    },
+    {
+      "id": "test-2",
+      "date": "2026-12-13T09:00:00+09:00",
+      "popup": false,
+      "ja": { "title": "一覧だけのお知らせ", "body": "起動したときには出ず、設定シートの一覧にだけ載るお知らせです。" },
+      "en": { "title": "List-only news", "body": "This one does not pop up at launch. It only appears in the list in Settings." }
+    }
+  ]
+}
