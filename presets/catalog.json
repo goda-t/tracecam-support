@@ -1,0 +1,15 @@
+{
+  "presets": [
+    {
+      "id": "oneArmOutStand",
+      "names": { "ja": "片腕を伸ばして立つ", "en": "Stand with one arm out", "ko": "한 팔을 뻗고 서기" },
+      "image": "PresetOneArmOutStand.png",
+      "revision": 1,
+      "aspect": "3:4",
+      "zoom": 1,
+      "camera": "back",
+      "tilt": 10,
+      "published": false
+    }
+  ]
+}
