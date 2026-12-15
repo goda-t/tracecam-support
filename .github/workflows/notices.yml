@@ -1,5 +1,5 @@
 # スプレッドシートのお知らせを app-config.json に反映する（使い方は .github/NOTICES.md）。
-# 30分ごとと、Actions の画面の「Run workflow」で動く。毎月1日は、定期の実行が60日で止まらないよう空のコミットも入れる。
+# 30分ごとと、Actions の画面の「Run workflow」と、URL や処理を直したときに動く。毎月1日は、定期の実行が60日で止まらないよう空のコミットも入れる。
 # おかしいときは app-config.json を書かずに止まり、「お知らせの反映に失敗」の課題（Issue）を立てる。直れば自動で閉じる。
 name: お知らせを反映
 
@@ -8,6 +8,13 @@ on:
     - cron: "*/30 * * * *"
     - cron: "17 0 1 * *"
   workflow_dispatch:
+  # スプレッドシートの URL や変換の処理を直したときも、すぐ動かす
+  push:
+    branches: [main]
+    paths:
+      - .github/notice-sheet-url
+      - .github/scripts/**
+      - .github/workflows/notices.yml
 
 permissions:
   contents: write
