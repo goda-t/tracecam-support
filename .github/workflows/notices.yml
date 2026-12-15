@@ -5,7 +5,8 @@ name: お知らせを反映
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    # 毎時0分・30分は GitHub が混んで飛ばされやすいので、ずらす
+    - cron: "7,37 * * * *"
     - cron: "17 0 1 * *"
   workflow_dispatch:
   # スプレッドシートの URL や変換の処理を直したときも、すぐ動かす
