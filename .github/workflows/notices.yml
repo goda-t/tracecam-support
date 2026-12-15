@@ -1,14 +1,10 @@
 # スプレッドシートのお知らせを app-config.json に反映する（使い方は .github/NOTICES.md）。
-# 30分ごとと、Actions の画面の「Run workflow」と、URL や処理を直したときに動く。毎月1日は、定期の実行が60日で止まらないよう空のコミットも入れる。
-# 定期の実行は、このファイルを人のコミットで直したときに登録される（API からのコミットだと動かないことがある）。
-# おかしいときは app-config.json を書かずに止まり、「お知らせの反映に失敗」の課題（Issue）を立てる。直れば自動で閉じる。
+# 動くのは、Actions の画面（GitHub アプリ）の「Run workflow」を押したときと、URL や処理を直したとき。
+# 定期の実行は、このリポジトリでは GitHub が一度も動かさなかったので使わない（2026-12-15）。
+# おかしいときは app-config.json を書かずに止まり、「お知らせの反映に失敗」の課題（Issue）を立てて持ち主に割り当てる。直れば自動で閉じる。
 name: お知らせを反映
 
 on:
-  schedule:
-    # 毎時0分・30分は GitHub が混んで飛ばされやすいので、ずらす
-    - cron: "7,37 * * * *"
-    - cron: "17 0 1 * *"
   workflow_dispatch:
   # スプレッドシートの URL や変換の処理を直したときも、すぐ動かす
   push:
@@ -60,9 +56,6 @@ jobs:
             git add app-config.json
             git commit -m "お知らせをスプレッドシートから反映する"
             changed=true
-          elif [ "${{ github.event.schedule }}" = "17 0 1 * *" ]; then
-            git commit --allow-empty -m "月1回の空の実行（定期の実行を止めないため）"
-            changed=true
           fi
           if [ "$changed" = true ]; then
             git push
@@ -86,7 +79,7 @@ jobs:
         run: |
           run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
           reason="$(cat "$RUNNER_TEMP/error.txt" 2>/dev/null || echo "途中で止まりました。実行の記録を見てください。")"
-          body="$(printf 'スプレッドシートのお知らせを反映できませんでした。アプリが読む app-config.json は前のままです。\n\n```\n%s\n```\n\nスプレッドシートを直せば、次の実行（30分以内）で反映され、この課題は自動で閉じます。\n\n実行の記録: %s' "$reason" "$run_url")"
+          body="$(printf 'スプレッドシートのお知らせを反映できませんでした。アプリが読む app-config.json は前のままです。\n\n```\n%s\n```\n\nスプレッドシートを直して、もう一度「ワークフローの実行」を押せば反映され、この課題は自動で閉じます。\n\n実行の記録: %s' "$reason" "$run_url")"
           existing="$(gh issue list --state open --search "in:title \"$ISSUE_TITLE\"" --json number,title --jq ".[] | select(.title == \"$ISSUE_TITLE\") | .number" | head -n1)"
           if [ -n "$existing" ]; then
             # 30分ごとに知らせが来ないよう、開いている課題があれば足さない
