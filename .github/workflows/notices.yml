@@ -83,7 +83,8 @@ jobs:
             # 30分ごとに知らせが来ないよう、開いている課題があれば足さない
             echo "課題 #$existing がまだ開いています。"
           else
-            gh issue create --title "$ISSUE_TITLE" --body "$body"
+            # 持ち主に割り当て、名前も書く。GitHub アプリのプッシュ通知は「見ているリポジトリ」の課題では来ず、割り当てとメンションで来るため
+            gh issue create --title "$ISSUE_TITLE" --assignee "${{ github.repository_owner }}" --body "@${{ github.repository_owner }} $body"
           fi
         env:
           GH_TOKEN: ${{ github.token }}
