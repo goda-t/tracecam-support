@@ -1,3 +1,25 @@
 {
-  "notices": []
+  "notices": [
+    {
+      "id": "2026-12-20-sample",
+      "date": "2026-12-20T00:00:00+09:00",
+      "start": "2026-12-20T00:00:00+09:00",
+      "end": "2027-01-04T00:00:00+09:00",
+      "minVersion": "1.2",
+      "popup": true,
+      "ja": {
+        "title": "見本のお知らせ",
+        "body": "これは見本です。公開に TRUE を入れるまで配信されません。"
+      },
+      "en": {
+        "title": "Sample notice",
+        "body": "This is a sample. It is not sent until 公開 is TRUE."
+      },
+      "ko": {
+        "title": "샘플 공지",
+        "body": "샘플입니다. 공개가 TRUE가 될 때까지 배포되지 않습니다."
+      },
+      "link": "https://goda-t.github.io/tracecam-support/"
+    }
+  ]
 }
