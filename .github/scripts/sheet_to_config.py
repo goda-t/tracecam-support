@@ -141,9 +141,12 @@ def convert_row(row):
         notice[lang] = {"title": title, "body": body}
 
     link = norm(row.get("link", ""))
-    if link:
+    if link.lower() == "contact":
+        # アプリの中のお問い合わせ（メールの画面）を開くボタンを出す。1.2 から
+        notice["link"] = "contact"
+    elif link:
         if not re.match(r"^https://[^\s]+$", link):
-            raise RowError(f"リンクは https:// で始まる1つの URL にしてください: 「{row.get('link', '')}」")
+            raise RowError(f"リンクは https:// で始まる1つの URL か contact にしてください: 「{row.get('link', '')}」")
         notice["link"] = link
     return notice
 
