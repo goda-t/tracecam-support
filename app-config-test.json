@@ -19,6 +19,20 @@
         "body": "TraceCam을 이용해 주셔서 감사합니다.\n사용해 보신 소감이나 바라는 점을 꼭 들려주세요. 아래의 '문의하기'에서 보내실 수 있습니다."
       },
       "link": "contact"
+    },
+    {
+      "id": "test-notice3-1",
+      "date": "2026-12-16T00:00:00+09:00",
+      "end": "2026-12-18T00:00:00+09:00",
+      "popup": true,
+      "ja": {
+        "title": "【試し】開発版だけのお知らせ",
+        "body": "これは開発版と TestFlight にだけ出る試しのお知らせです。"
+      },
+      "en": {
+        "title": "[Test] Dev-only notice",
+        "body": "This test notice appears only in development and TestFlight builds."
+      }
     }
   ]
 }
