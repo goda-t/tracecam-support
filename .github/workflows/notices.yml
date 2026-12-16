@@ -1,4 +1,4 @@
-# スプレッドシートのお知らせを app-config.json に反映する（使い方は .github/NOTICES.md）。
+# スプレッドシートのお知らせを app-config.json（本番）と app-config-test.json（開発版・TestFlight）に反映する（使い方は .github/NOTICES.md）。
 # 動くのは、Actions の画面（GitHub アプリ）の「Run workflow」を押したときと、URL や処理を直したとき。
 # 定期の実行は、このリポジトリでは GitHub が一度も動かさなかったので使わない（2026-12-15）。
 # おかしいときは app-config.json を書かずに止まり、「お知らせの反映に失敗」の課題（Issue）を立てて持ち主に割り当てる。直れば自動で閉じる。
@@ -44,16 +44,18 @@ jobs:
           fi
           curl -fsSL --retry 3 --retry-delay 10 --max-time 60 -o "$RUNNER_TEMP/notices.csv" "$url" \
             || { echo "スプレッドシートを読めませんでした（ウェブに公開が切れていないか確かめてください）。" | tee "$RUNNER_TEMP/error.txt"; exit 1; }
-          python3 -I .github/scripts/sheet_to_config.py "$RUNNER_TEMP/notices.csv" app-config.json 2>&1 | tee "$RUNNER_TEMP/error.txt"
+          python3 -I .github/scripts/sheet_to_config.py "$RUNNER_TEMP/notices.csv" app-config.json app-config-test.json 2>&1 | tee "$RUNNER_TEMP/error.txt"
           python3 -m json.tool app-config.json > /dev/null
+          python3 -m json.tool app-config-test.json > /dev/null
 
       - name: 変わっていればコミットする
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           changed=false
-          if ! git diff --quiet -- app-config.json; then
-            git add app-config.json
+          # app-config-test.json は試しの行も入った、開発版と TestFlight だけが読むもの（notice3）
+          if ! git diff --quiet -- app-config.json app-config-test.json; then
+            git add app-config.json app-config-test.json
             git commit -m "お知らせをスプレッドシートから反映する"
             changed=true
           fi

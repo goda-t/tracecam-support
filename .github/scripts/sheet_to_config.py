@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """スプレッドシート（ウェブに公開した CSV）のお知らせを app-config.json の notices に書き直す。
 
-使い方: python3 sheet_to_config.py お知らせ.csv app-config.json
+使い方: python3 sheet_to_config.py お知らせ.csv app-config.json app-config-test.json
 - minimumVersion・latestVersion など notices 以外は、今の app-config.json のまま残す。
+- 「試し」が TRUE の行は app-config-test.json にだけ入れる（開発版と TestFlight だけが読む。notice3）。
+  app-config-test.json は app-config.json と同じ中身に、試しの行を足したもの。
+- id か日本語の見出しに「試し」「テスト」「test」が入っているのに「試し」が TRUE でない行は、本番に出さないよう止める。
 - 1行でもおかしければ何も書かずに止まる（終了コード 1）。理由は標準出力に出す。
 - 中身が変わらなければファイルを書かない。
 書き方は .github/NOTICES.md。
@@ -33,10 +36,13 @@ COLUMNS = {
     "韓国語の見出し": "ko_title",
     "韓国語の本文": "ko_body",
     "リンク": "link",
+    "試し": "test",
 }
 REQUIRED_HEADERS = {"公開", "id", "日付", "日本語の見出し", "日本語の本文", "英語の見出し", "英語の本文"}
 TRUE_WORDS = {"true", "1", "yes", "はい", "○", "◯", "✓", "✔"}
 FALSE_WORDS = {"false", "0", "no", "いいえ", "", "×"}
+# 試しらしい行の目印（「試し」の列を付け忘れたまま本番に出さないため）
+TEST_LIKE = re.compile(r"試し|テスト|test", re.IGNORECASE)
 ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$")
 VERSION_PATTERN = re.compile(r"^\d+(\.\d+){0,2}$")
 DATE_PATTERN = re.compile(
@@ -175,33 +181,55 @@ def convert(csv_text):
             if not parse_bool(row.get("publish", ""), "公開", False):
                 continue
             notice = convert_row(row)
+            is_test = parse_bool(row.get("test", ""), "試し", False)
+            if not is_test and (TEST_LIKE.search(notice["id"]) or TEST_LIKE.search(notice["ja"]["title"])):
+                raise RowError("試しのお知らせに見えます。本番に出してよいなら id と見出しから「試し」「テスト」「test」を外し、"
+                               "開発版と TestFlight だけに出すなら「試し」にチェックを入れてください")
             if notice["id"] in seen:
                 raise RowError(f"id「{notice['id']}」が {seen[notice['id']]} 行目と同じです")
             seen[notice["id"]] = line_no
-            notices.append(notice)
+            notices.append((notice, is_test))
         except RowError as error:
             errors.append(f"{line_no} 行目: {error}")
     if errors:
         raise SystemExit("スプレッドシートに直すところがあります。app-config.json は前のままです。\n" + "\n".join(errors))
-    notices.sort(key=lambda n: (n["date"], n["id"]), reverse=True)
+    notices.sort(key=lambda pair: (pair[0]["date"], pair[0]["id"]), reverse=True)
     return notices
 
 
-def main():
-    csv_path, config_path = sys.argv[1], sys.argv[2]
-    with open(csv_path, encoding="utf-8") as f:
-        notices = convert(f.read())
-    with open(config_path, encoding="utf-8") as f:
-        old_text = f.read()
-    config = json.loads(old_text)
-    config["notices"] = notices
+def write_if_changed(path, config):
     new_text = json.dumps(config, ensure_ascii=False, indent=2) + "\n"
-    if new_text == old_text:
-        print(f"変わりなし（公開中のお知らせ {len(notices)} 件）")
-        return
-    with open(config_path, "w", encoding="utf-8") as f:
+    try:
+        with open(path, encoding="utf-8") as f:
+            if f.read() == new_text:
+                return False
+    except FileNotFoundError:
+        pass
+    with open(path, "w", encoding="utf-8") as f:
         f.write(new_text)
-    print(f"app-config.json を書き直しました（公開中のお知らせ {len(notices)} 件）: " + "、".join(n["id"] for n in notices))
+    return True
+
+
+def main():
+    csv_path, config_path, test_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    with open(csv_path, encoding="utf-8") as f:
+        pairs = convert(f.read())
+    with open(config_path, encoding="utf-8") as f:
+        config = json.load(f)
+    # 本番（App Store の版が読む）には試しの行を入れない
+    production = [notice for notice, is_test in pairs if not is_test]
+    everything = [notice for notice, _ in pairs]
+    config["notices"] = production
+    test_config = dict(config, notices=everything)
+    changed = write_if_changed(config_path, config)
+    test_changed = write_if_changed(test_path, test_config)
+    tests = [notice["id"] for notice, is_test in pairs if is_test]
+    summary = (f"本番 {len(production)} 件: " + ("、".join(n["id"] for n in production) or "なし")
+               + f" ／ 試しだけ {len(tests)} 件: " + ("、".join(tests) or "なし"))
+    if not changed and not test_changed:
+        print("変わりなし（" + summary + "）")
+        return
+    print("書き直しました（" + summary + "）")
 
 
 if __name__ == "__main__":
